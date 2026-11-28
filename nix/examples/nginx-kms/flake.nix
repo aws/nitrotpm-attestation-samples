@@ -26,7 +26,7 @@
             users.users.nginx.extraGroups = [ "kms-init" ];
 
             services.udev.extraRules = ''
-              KERNEL=="tpm0", OWNER="root", GROUP="tpm", MODE="0660"
+              KERNEL=="tpmrm0", OWNER="root", GROUP="tpm", MODE="0660"
             '';
 
             # systemd service for system initialization
@@ -60,7 +60,7 @@
                 PrivateUsers = true;
 
                 DevicePolicy = "closed";
-                DeviceAllow = [ "/dev/tpm0 rw" ];
+                DeviceAllow = [ "/dev/tpmrm0 rw" ];
 
                 RestrictAddressFamilies = [ "AF_INET" "AF_INET6" ];
                 RestrictRealtime = true;
