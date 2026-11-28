@@ -62,7 +62,7 @@
             system.stateVersion = "24.11";
 
             services.udev.extraRules = ''
-              KERNEL=="tpm0", OWNER="root", GROUP="tpm", MODE="0660"
+              KERNEL=="tpmrm0", OWNER="root", GROUP="tpm", MODE="0660"
             '';
 
             # Symlinks NVMe EBS disks to their attach-time BDM name (/dev/xvdf); see luks-init.nix.
@@ -98,7 +98,7 @@
                 PrivateUsers = true;
 
                 DevicePolicy = "closed";
-                DeviceAllow = [ "/dev/tpm0 rw" ];
+                DeviceAllow = [ "/dev/tpmrm0 rw" ];
 
                 RestrictAddressFamilies = [ "AF_INET" "AF_INET6" ];
                 RestrictRealtime = true;

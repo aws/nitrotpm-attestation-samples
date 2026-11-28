@@ -37,6 +37,8 @@ in {
   };
 
   image.repart = {
+    enable = true;
+
     verityStore = {
       enable = true;
       # directly boots the UKI rather than systemd-boot
@@ -64,7 +66,6 @@ in {
 
   boot = {
     loader.grub.enable = false;
-    initrd.systemd.enable = true;
     initrd.systemd.dmVerity.enable = true;
     uki = {
       name = "nixattestedami";

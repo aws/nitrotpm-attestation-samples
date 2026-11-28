@@ -15,7 +15,6 @@
   };
 
   boot.enableContainers = lib.mkDefault false;
-  boot.initrd.systemd.enable = lib.mkDefault true;
 
   documentation.info.enable = lib.mkDefault false;
 

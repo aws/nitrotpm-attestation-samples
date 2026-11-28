@@ -58,7 +58,7 @@ If kms-init failed, check IMDS reachability and TPM:
 
 ```sh
 iptables -L OUTPUT -n -v | grep 169.254
-ls -la /dev/tpm0
+ls -la /dev/tpmrm0
 ```
 
 ### The KMS key ARN is pinned into the image
