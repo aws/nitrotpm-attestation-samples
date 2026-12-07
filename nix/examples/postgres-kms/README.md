@@ -151,25 +151,59 @@ The following IAM permissions are required for the full end-to-end deployment fl
       "Resource": "*"
     },
     {
-      "Sid": "IAMManagement",
+      "Sid": "ResolveCallerRoleArn",
+      "Effect": "Allow",
+      "Action": "iam:GetRole",
+      "Resource": "*"
+    },
+    {
+      "Sid": "InstanceRoleLifecycle",
       "Effect": "Allow",
       "Action": [
         "iam:CreateRole",
         "iam:DeleteRole",
-        "iam:GetRole",
-        "iam:CreateInstanceProfile",
-        "iam:DeleteInstanceProfile",
-        "iam:AddRoleToInstanceProfile",
-        "iam:RemoveRoleFromInstanceProfile",
-        "iam:GetInstanceProfile",
-        "iam:PassRole",
         "iam:ListAttachedRolePolicies",
         "iam:ListRolePolicies",
-        "iam:DetachRolePolicy",
-        "iam:DeleteRolePolicy",
-        "iam:AttachRolePolicy"
+        "iam:DeleteRolePolicy"
       ],
-      "Resource": "*"
+      "Resource": "arn:aws:iam::<ACCOUNT_ID>:role/<INSTANCE_ROLE_NAME>"
+    },
+    {
+      "Sid": "PassOnlyTheInstanceRoleToEc2",
+      "Effect": "Allow",
+      "Action": "iam:PassRole",
+      "Resource": "arn:aws:iam::<ACCOUNT_ID>:role/<INSTANCE_ROLE_NAME>",
+      "Condition": {
+        "StringEquals": {
+          "iam:PassedToService": "ec2.amazonaws.com"
+        }
+      }
+    },
+    {
+      "Sid": "AttachOnlySsmPolicyToInstanceRole",
+      "Effect": "Allow",
+      "Action": [
+        "iam:AttachRolePolicy",
+        "iam:DetachRolePolicy"
+      ],
+      "Resource": "arn:aws:iam::<ACCOUNT_ID>:role/<INSTANCE_ROLE_NAME>",
+      "Condition": {
+        "ArnEquals": {
+          "iam:PolicyARN": "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
+        }
+      }
+    },
+    {
+      "Sid": "InstanceProfileLifecycle",
+      "Effect": "Allow",
+      "Action": [
+        "iam:CreateInstanceProfile",
+        "iam:DeleteInstanceProfile",
+        "iam:GetInstanceProfile",
+        "iam:AddRoleToInstanceProfile",
+        "iam:RemoveRoleFromInstanceProfile"
+      ],
+      "Resource": "arn:aws:iam::<ACCOUNT_ID>:instance-profile/<INSTANCE_PROFILE_NAME>"
     },
     {
       "Sid": "SecretsManagerAccess",
@@ -203,6 +237,16 @@ The following IAM permissions are required for the full end-to-end deployment fl
   ]
 }
 ```
+
+Before using this policy, substitute the placeholders:
+
+| Placeholder | Replace with | Default |
+|---|---|---|
+| `<ACCOUNT_ID>` | Your 12-digit AWS account ID | — |
+| `<INSTANCE_ROLE_NAME>` | Name of the IAM role the EC2 instance runs as | `TpmAttestationRole` |
+| `<INSTANCE_PROFILE_NAME>` | Name of the instance profile holding that role | `TpmAttestationProfile` |
+
+Attach it as a customer-managed policy or as an inline policy on a role.
 
 The finalized KMS key policy grants the provisioning principal
 `kms:ScheduleKeyDeletion` plus `kms:ListGrants`/`kms:RevokeGrant` (so grants
