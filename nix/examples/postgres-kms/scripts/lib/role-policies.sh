@@ -59,12 +59,22 @@ build_operator_policy() {
         "iam:CreateRole",
         "iam:DeleteRole",
         "iam:GetRole",
-        "iam:PassRole",
         "iam:ListAttachedRolePolicies",
         "iam:ListRolePolicies",
         "iam:DeleteRolePolicy"
       ],
       "Resource": "arn:aws:iam::${acct}:role/${role_name}"
+    },
+    {
+      "Sid": "PassOnlyTheWorkloadRoleToEc2",
+      "Effect": "Allow",
+      "Action": "iam:PassRole",
+      "Resource": "arn:aws:iam::${acct}:role/${role_name}",
+      "Condition": {
+        "StringEquals": {
+          "iam:PassedToService": "ec2.amazonaws.com"
+        }
+      }
     },
     {
       "Sid": "AttachOnlyTheSsmManagedPolicyToTheWorkloadRole",
