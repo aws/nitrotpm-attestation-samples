@@ -335,6 +335,10 @@ pinned_policy_arns() {
 }
 
 assert_eq "operator iam:PassRole is resource-scoped" "false" "$(grants_on_star "$OP" "iam:PassRole")"
+assert_eq "operator iam:PassRole is limited to ec2.amazonaws.com" "ec2.amazonaws.com" \
+  "$(printf '%s' "${OP}" | jq -r '[.Statement[]
+     | select(([.Action] | flatten | index("iam:PassRole")) != null)
+     | .Condition.StringEquals["iam:PassedToService"] // "UNCONDITIONED"] | unique | join(",")')"
 assert_eq "operator iam:CreateRole is resource-scoped" "false" "$(grants_on_star "$OP" "iam:CreateRole")"
 assert_eq "operator iam:AttachRolePolicy is resource-scoped" "false" "$(grants_on_star "$OP" "iam:AttachRolePolicy")"
 assert_eq "operator iam:AddRoleToInstanceProfile is resource-scoped" "false" \
